@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartReply AI — WhatsApp Business Automation</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>SmartReply AI</span>
+    </div>
+    <span class="demo-badge" id="modeBadge">DEMO MODE • FREE</span>
+  </header>
+
+  <div class="role-bar">
+    <div>
+      <span>Viewing as: </span>
+      <select id="roleSelect" onchange="switchRole()">
+        <option value="admin">Agency Admin (You)</option>
+        <option value="client">Client Portal (Business Owner)</option>
+      </select>
+    </div>
+    <div>
+      <select id="activeBusinessSelect" onchange="selectBusiness(this.value)"></select>
+    </div>
+  </div>
+
+  <main class="container">
+
+    <section id="view-dashboard" class="view active">
+      <h1 class="section-title" id="dashHeading">Agency Command Center</h1>
+      <p class="section-sub" id="dashSub">Overview of all client WhatsApp AI assistants</p>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label" id="stat1Label">Total Businesses</div>
+          <div class="stat-value" id="stat1Val">0</div>
+          <div class="stat-trend">Isolated Workspaces</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Active Chatbots</div>
+          <div class="stat-value" id="stat2Val">0</div>
+          <div class="stat-trend">24/7 Auto-Reply</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Messages Handled</div>
+          <div class="stat-value" id="stat3Val">0</div>
+          <div class="stat-trend">EN + Kiswahili</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">AI Resolution</div>
+          <div class="stat-value">96%</div>
+          <div class="stat-trend">Zero API Cost (Mock)</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Selected Business Status</span>
+          <span class="status-pill status-online" id="botStatusPill">AI Active</span>
+        </div>
+        <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:12px;" id="dashBizSummary"></p>
+        <div class="toggle-row">
+          <div>
+            <strong>Automatic AI Replies</strong>
+            <div style="font-size:0.78rem; color:var(--text-muted);">Pause when staff want to reply manually</div>
+          </div>
+          <input type="checkbox" id="autoReplyToggle" style="width:20px; height:20px;" onchange="toggleAutoReply()" />
+        </div>
+        <div style="margin-top:12px; display:flex; gap:8px;">
+          <button class="btn btn-primary btn-sm" onclick="switchView('demo')">Test in WhatsApp Demo</button>
+          <button class="btn btn-outline btn-sm" onclick="switchView('training')">Train Chatbot</button>
+        </div>
+      </div>
+
+      <div class="card" id="adminPitchCard">
+        <div class="card-header">
+          <span class="card-title">Client Pitch & Monetization Tracker</span>
+          <span class="status-pill status-online">Zero-Capital Ready</span>
+        </div>
+        <p style="font-size:0.84rem; color:var(--text-muted); line-height:1.5;">
+          Use the <strong>WhatsApp Demo</strong> tab when visiting shops, salons, hotels, or restaurants. Switch businesses at the top bar to show them a live bot trained on their exact prices and services before connecting their real WhatsApp number.
+        </p>
+      </div>
+    </section>
+
+    <section id="view-businesses" class="view">
+      <h1 class="section-title">Client Businesses</h1>
+      <p class="section-sub">Each business has isolated knowledge, settings, and chats</p>
+
+      <div id="businessList"></div>
+
+      <div class="card" id="addBusinessCard">
+        <div class="card-header">
+          <span class="card-title">+ Register New Client Business</span>
+        </div>
+        <div class="form-group">
+          <label>Business Name</label>
+          <input type="text" id="newBizName" placeholder="e.g., Thika Fresh Bites Restaurant" />
+        </div>
+        <div class="form-group">
+          <label>Category</label>
+          <select id="newBizCategory">
+            <option>Restaurant / Cafe</option>
+            <option>Retail / Supermarket</option>
+            <option>Salon & Barbershop</option>
+            <option>Clothing & Fashion</option>
+            <option>Electronics Shop</option>
+            <option>Hotel & Accommodation</option>
+            <option>Real Estate</option>
+            <option>Online Store</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>WhatsApp Business Phone Number</label>
+          <input type="text" id="newBizPhone" placeholder="e.g., +254 712 345 678" />
+        </div>
+        <button class="btn btn-primary btn-block" onclick="createBusiness()">Create Isolated Workspace</button>
+      </div>
+    </section>
+
+    <section id="view-training" class="view">
+      <h1 class="section-title">Chatbot Knowledge & Training</h1>
+      <p class="section-sub">Training bot for: <strong id="trainBizName"></strong></p>
+
+      <div class="card">
+        <div class="form-group">
+          <label>Business Description</label>
+          <textarea id="trainDesc" placeholder="What does this business offer?"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Products, Services & Exact Prices</label>
+          <textarea id="trainProducts" placeholder="List items and prices clearly so AI never guesses..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Opening Hours</label>
+          <input type="text" id="trainHours" placeholder="e.g., Mon-Sat: 8:00 AM - 8:00 PM" />
+        </div>
+        <div class="form-group">
+          <label>Location & Delivery Info</label>
+          <input type="text" id="trainLocation" placeholder="e.g., Kenyatta Ave, Thika • Free delivery within town" />
+        </div>
+        <div class="form-group">
+          <label>Payment Methods</label>
+          <input type="text" id="trainPayment" placeholder="e.g., M-Pesa Till 123456, Cash on Delivery" />
+        </div>
+        <div class="form-group">
+          <label>FAQs & Special Instructions (Tone, Escalation Rules)</label>
+          <textarea id="trainInstructions" placeholder="e.g., Reply warmly in English or Kiswahili. Escalate bulk orders to manager."></textarea>
+        </div>
+        <button class="btn btn-primary btn-block" onclick="saveTraining()">Save & Update AI Brain</button>
+      </div>
+    </section>
+
+    <section id="view-demo" class="view">
+      <h1 class="section-title">WhatsApp Simulator & Inbox</h1>
+      <p class="section-sub">Simulated customer chat • Clearly labeled for client demos</p>
+
+      <div class="card" style="padding:10px 14px; display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <strong style="font-size:0.86rem;">Human Takeover Mode</strong>
+          <div style="font-size:0.75rem; color:var(--text-muted);" id="takeoverHint">AI is currently replying automatically</div>
+        </div>
+        <button class="btn btn-sm btn-outline" id="takeoverBtn" onclick="toggleHumanTakeover()">Take Over Chat</button>
+      </div>
+
+      <div class="wa-window">
+        <div class="wa-header">
+          <div class="wa-contact">
+            <div class="wa-avatar" id="waAvatar">SR</div>
+            <div>
+              <div style="font-weight:700; font-size:0.92rem;" id="waHeaderName">Business Name</div>
+              <div style="font-size:0.72rem; opacity:0.85;">SIMULATED DEMO • +254 700 000 000</div>
+            </div>
+          </div>
+          <button class="btn btn-sm" style="background:rgba(255,255,255,0.15); color:#fff;" onclick="clearChat()">Reset</button>
+        </div>
+
+        <div class="wa-messages" id="waMessages"></div>
+
+        <div class="quick-chips">
+          <button class="chip" onclick="sendQuickMsg('Habari! Mnauza nini na bei ni ngapi?')">🇰🇪 Habari! Bei ni ngapi?</button>
+          <button class="chip" onclick="sendQuickMsg('What are your prices and opening hours?')">🇬🇧 Prices & Hours</button>
+          <button class="chip" onclick="sendQuickMsg('Where are you located and how do I pay?')">📍 Location & Payment</button>
+          <button class="chip" onclick="sendQuickMsg('I need to speak to a human manager')">👤 Talk to Human</button>
+        </div>
+
+        <div class="wa-input-bar">
+          <input type="text" id="chatInput" placeholder="Type a customer message..." onkeypress="if(event.key==='Enter') sendCustomerMessage()" />
+          <button class="btn btn-primary" onclick="sendCustomerMessage()">Send</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-settings" class="view">
+      <h1 class="section-title">API, Security & Architecture</h1>
+      <p class="section-sub">Zero-budget configuration & production roadmap</p>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">AI Engine Configuration</span>
+          <span class="status-pill status-online">Mock AI Active</span>
+        </div>
+        <div class="form-group">
+          <label>AI Provider Mode</label>
+          <select id="aiProviderSelect" onchange="updateProviderNote()">
+            <option value="mock">Built-in Smart Mock AI (100% Free, No API Key Needed)</option>
+            <option value="groq">Groq / Llama 3 (Free Tier via Backend Server)</option>
+            <option value="gemini">Google Gemini Flash (Free Tier via Backend Server)</option>
+            <option value="openai">OpenAI GPT-4o-mini (Paid API via Backend Server)</option>
+          </select>
+        </div>
+        <p id="providerNote" style="font-size:0.82rem; color:var(--text-muted); line-height:1.5;">
+          Currently running locally on your device with zero external API keys. When we connect your Node.js backend, secret keys stay safely in server environment variables—never in frontend code.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Meta WhatsApp Cloud API Status</span>
+          <span class="status-pill status-paused">Not Connected Yet</span>
+        </div>
+        <p style="font-size:0.83rem; color:var(--text-muted); line-height:1.5; margin-bottom:10px;">
+          Official Meta WhatsApp Cloud API requires a backend webhook URL and a Meta Developer App. Customer-initiated service replies within 24 hours are free under Meta's pricing rules.
+        </p>
+        <div style="font-size:0.8rem; background:#f1f5f9; padding:10px; border-radius:8px; line-height:1.5;">
+          <strong>Security Checklist:</strong><br/>
+          ✓ Zero API secrets stored in frontend HTML/JS<br/>
+          ✓ Isolated business workspaces<br/>
+          ✓ Respects 24-hour customer service window
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Privacy & Data Control</span>
+        </div>
+        <button class="btn btn-danger btn-block" onclick="resetAllData()">Delete All Demo Data & Reset Platform</button>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-view="dashboard" onclick="switchView('dashboard')">
+      <span class="nav-icon">📊</span>
+      <span>Dashboard</span>
+    </button>
+    <button class="nav-btn" data-view="businesses" onclick="switchView('businesses')">
+      <span class="nav-icon">🏢</span>
+      <span>Clients</span>
+    </button>
+    <button class="nav-btn" data-view="training" onclick="switchView('training')">
+      <span class="nav-icon">🧠</span>
+      <span>Train AI</span>
+    </button>
+    <button class="nav-btn" data-view="demo" onclick="switchView('demo')">
+      <span class="nav-icon">💬</span>
+      <span>WA Demo</span>
+    </button>
+    <button class="nav-btn" data-view="settings" onclick="switchView('settings')">
+      <span class="nav-icon">⚙️</span>
+      <span>Setup</span>
+    </button>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>
